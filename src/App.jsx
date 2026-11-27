@@ -1021,7 +1021,7 @@ function PublicHome({ onNavigate }) {
 }
 
 // --- 7B. PUBLIC SCHOOL PROFILE (TANPA FASILITAS & TENDIK, DENGAN MAPS & DATA BARU) ---
-function PublicSchoolProfile() {
+function PublicSchoolProfile() {\n  const [profileInfo,setProfileInfo]=useState(SCHOOL_INFO);\n  useEffect(()=>{let active=true;(async()=>{if(!supabase)return;const {data,error}=await supabase.from('school_profile_content').select('content').eq('id','main').maybeSingle();if(!error&&active&&data?.content)setProfileInfo({...SCHOOL_INFO,...data.content});})();return()=>{active=false};},[]);
   const [subTab, setSubTab] = useState('identitas');
 
   return (
@@ -1085,7 +1085,7 @@ function PublicSchoolProfile() {
               {profileInfo.name} berdiri sebagai wujud komitmen pelayanan pendidikan dasar negeri bagi masyarakat di wilayah Kelurahan Merjosari, Kecamatan Lowokwaru, Kota Malang, Provinsi Jawa Timur.
             </p>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Berlokasi strategis di {profileInfo.address}, sekolah ini terus berkembang dalam menyelenggarakan pembelajaran yang efektif, berkarakter IMTAQ, dan adaptif terhadap pemanfaatan teknologi informasi bagi siswa maupun pelayanan publik.
+              {profileInfo.history2 || `Berlokasi strategis di ${profileInfo.address}, sekolah ini terus berkembang dalam menyelenggarakan pembelajaran yang efektif, berkarakter IMTAQ, dan adaptif terhadap pemanfaatan teknologi informasi bagi siswa maupun pelayanan publik.`}
             </p>
           </div>
         </div>
