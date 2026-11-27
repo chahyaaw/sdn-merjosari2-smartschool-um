@@ -1021,7 +1021,9 @@ function PublicHome({ onNavigate }) {
 }
 
 // --- 7B. PUBLIC SCHOOL PROFILE (TANPA FASILITAS & TENDIK, DENGAN MAPS & DATA BARU) ---
-function PublicSchoolProfile() {\n  const [profileInfo,setProfileInfo]=useState(SCHOOL_INFO);\n  useEffect(()=>{let active=true;(async()=>{if(!supabase)return;const {data,error}=await supabase.from('school_profile_content').select('content').eq('id','main').maybeSingle();if(!error&&active&&data?.content)setProfileInfo({...SCHOOL_INFO,...data.content});})();return()=>{active=false};},[]);
+function PublicSchoolProfile() {
+  const [profileInfo,setProfileInfo]=useState(SCHOOL_INFO);
+  useEffect(()=>{let active=true;(async()=>{if(!supabase)return;const {data,error}=await supabase.from('school_profile_content').select('content').eq('id','main').maybeSingle();if(!error&&active&&data?.content)setProfileInfo({...SCHOOL_INFO,...data.content});})();return()=>{active=false};},[]);
   const [subTab, setSubTab] = useState('identitas');
 
   return (
