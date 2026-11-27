@@ -1154,9 +1154,11 @@ function PublicGuestbook() {
     notes: ''
   });
   const [receipt, setReceipt] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (!form.name.trim() || !form.institution.trim() || !form.phone.trim() || !form.destination.trim()) {
       showToast('Mohon lengkapi Nama, Instansi, Nomor HP, dan Tujuan Kunjungan!', 'error');
@@ -1174,6 +1176,7 @@ function PublicGuestbook() {
     const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     const regNumber = `GT-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
+    setIsSubmitting(true);
     try {
       const { error } = await supabase.from('guestbook').insert({
         reg_number: regNumber,
@@ -1211,6 +1214,8 @@ function PublicGuestbook() {
     } catch (err) {
       console.error('Kesalahan saat mengirim buku tamu:', err);
       showToast('Terjadi kesalahan saat menghubungi database.', 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -1305,9 +1310,10 @@ function PublicGuestbook() {
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-md shadow-blue-700/20 transition flex items-center justify-center gap-2"
+            disabled={isSubmitting}
+            className="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-md shadow-blue-700/20 transition flex items-center justify-center gap-2"
           >
-            <CheckCircle className="w-4 h-4" /> Simpan & Dapatkan Nomor Kunjungan
+            {isSubmitting ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Menyimpan...</> : <><CheckCircle className="w-4 h-4" /> Simpan & Dapatkan Nomor Kunjungan</>}
           </button>
         </form>
 
@@ -1517,6 +1523,7 @@ function PublicAspirasi() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!form.subject.trim() || !form.content.trim()) {
       showToast('Subjek dan isi aspirasi wajib diisi!', 'error');
       return;
@@ -1713,9 +1720,10 @@ function PublicAspirasi() {
 
           <button
             type="submit"
-            className="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2"
+            disabled={isSubmitting}
+            className="w-full py-3 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2"
           >
-            <Send className="w-4 h-4" /> Kirim Aspirasi & Buat Tiket
+            {isSubmitting ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Mengirim Aspirasi...</> : <><Send className="w-4 h-4" /> Kirim Aspirasi & Buat Tiket</>}
           </button>
         </form>
 
