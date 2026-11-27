@@ -2069,7 +2069,8 @@ function AdminDashboard() {
     { id: 'bukutamu', label: 'Buku Tamu Digital', icon: Users, roles: ['kepala_sekolah', 'guru'] },
     { id: 'tindaklanjut', label: 'Manajemen Tindak Lanjut', icon: ClipboardList, roles: ['kepala_sekolah'] },
     { id: 'dokumentasi', label: 'Dokumentasi Kegiatan', icon: ImageIcon, roles: ['kepala_sekolah', 'guru'] },
-    { id: 'pengumuman', label: 'Pengumuman & Berita', icon: Newspaper, roles: ['kepala_sekolah', 'guru'] },\n    { id: 'profilsekolah', label: 'Profil Sekolah', icon: Building, roles: ['kepala_sekolah'] },
+    { id: 'pengumuman', label: 'Pengumuman & Berita', icon: Newspaper, roles: ['kepala_sekolah', 'guru'] },
+    { id: 'profilsekolah', label: 'Profil Sekolah', icon: Building, roles: ['kepala_sekolah'] },
     { id: 'profil', label: 'Profil & Foto Akun', icon: User, roles: ['kepala_sekolah', 'guru'] }
   ];
 
@@ -2230,7 +2231,8 @@ function AdminDashboard() {
           {activeModule === 'bukutamu' && <AdminGuestbookModule />}
           {activeModule === 'tindaklanjut' && <AdminFollowUpModule />}
           {activeModule === 'dokumentasi' && <AdminDocumentationModule />}
-          {activeModule === 'pengumuman' && <AdminPengumumanModule />}\n          {activeModule === 'profilsekolah' && <AdminSchoolContentModule />}
+          {activeModule === 'pengumuman' && <AdminPengumumanModule />}
+          {activeModule === 'profilsekolah' && <AdminSchoolContentModule />}
           {activeModule === 'profil' && <AdminProfileModule />}
         </main>
       </div>
