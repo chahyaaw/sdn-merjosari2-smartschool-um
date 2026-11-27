@@ -1030,8 +1030,7 @@ function AdminSchoolContentModule(){
  return <div className="max-w-3xl bg-white border rounded-2xl p-5 space-y-4"><h3 className="font-bold text-lg">Edit Profil Sekolah</h3><p className="text-xs text-slate-500">Perubahan tersimpan ke database dan ditampilkan pada bagian profil publik yang memakai data profil dinamis.</p><form onSubmit={save} className="space-y-3">{[['name','Nama Sekolah'],['address','Alamat'],['phone','Nomor Telepon'],['email','Email']].map(([k,l])=><label key={k} className="block text-sm font-medium">{l}<input className="w-full border rounded-xl p-2 mt-1" value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})}/></label>)}<label className="block text-sm font-medium">Visi<textarea rows={3} className="w-full border rounded-xl p-2 mt-1" value={form.visi} onChange={e=>setForm({...form,visi:e.target.value})}/></label><label className="block text-sm font-medium">Misi (satu misi per baris)<textarea rows={7} className="w-full border rounded-xl p-2 mt-1" value={form.misi} onChange={e=>setForm({...form,misi:e.target.value})}/></label><button disabled={saving} className="bg-blue-700 text-white rounded-xl px-4 py-2">{saving?'Menyimpan...':'Simpan Profil Sekolah'}</button></form></div>;
 }
 
-function PublicSchoolProfile() {
-  const [subTab, setSubTab] = useState('identitas');
+function PublicSchoolProfile() {\n  const { db } = useSchool(); const profile = { ...SCHOOL_INFO, ...(db.schoolProfile || {}) };\n  const [subTab, setSubTab] = useState('identitas');
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
