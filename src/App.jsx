@@ -24,8 +24,8 @@ const SCHOOL_INFO = {
   address: 'Jl. Joyo Utomo I, Kec. Lowokwaru, Kota Malang, Prov. Jawa Timur',
   phone: '(0341) 554020',
   email: 'sdnmerjo_sari02@gmail.com',
-  visi: 'Peserta Didik Cerdas, Terampil dan Berkepribadian Baik Yang Dilandasi IMTAQ.',
-  misi: 'Melaksanakan Pembelajaran Secara Efektif Agar Siswa Berkembang Optimal Sesuai Dengan Potensi Yang Dimiliki.',
+  visi: 'Terwujudnya Murid yang Beriman dan Bertaqwa kepada Tuhan yang Maha Esa, Unggul, Cerdas, dan Peduli Lingkungan.',
+  misi: 'Menumbuhkan keimanan, ketakwaan, dan budi pekerti baik dalam setiap kegiatan pembelajaran murid.\nMenyelenggarakan pembelajaran yang aktif, inovatif, kreatif, efektif, dan menyenangkan serta lingkungan yang kondusif.\nMenanamkan kebiasaan berpikir dan berperilaku ilmiah yang kritis, kreatif, dan mandiri dalam kegiatan pembelajaran.\nMenumbuhkan sikap dan perilaku hidup bersih, sehat, dan peduli lingkungan melalui kegiatan pembiasaan sehari-hari.\nMenanamkan murid untuk aktif dalam kegiatan pelestarian lingkungan dan sumber daya alam.\nMengembangkan semangat kebangsaan yang berakar pada nilai-nilai budaya bangsa melalui proses pendampingan dan kerja sama dengan orang tua dan masyarakat.\nMengembangkan sikap dan perilaku peserta didik yang bertanggung jawab dan bijak dalam memanfaatkan ilmu pengetahuan dan teknologi (IPTEK).',
   mapsEmbedUrl: 'https://maps.google.com/maps?q=Jl.%20Joyo%20Utomo%20I,%20Lowokwaru,%20Kota%20Malang,%20Jawa%20Timur&t=&z=16&ie=UTF8&iwloc=&output=embed',
   mapsExternalUrl: 'https://www.google.com/maps/search/?api=1&query=Jl.+Joyo+Utomo+I,+Kec.+Lowokwaru,+Kota+Malang,+Prov.+Jawa+Timur'
 };
@@ -849,7 +849,7 @@ function PublicPortal({ onOpenLogin }) {
             <h4 className="font-['Poppins'] font-semibold text-white mb-4">Jam Layanan Sekolah</h4>
             <ul className="space-y-2 text-sm text-slate-400">
               <li className="flex justify-between"><span>Senin – Kamis</span><span className="text-slate-200">07.00 – 15.00 WIB</span></li>
-              <li className="flex justify-between"><span>Jumat</span><span className="text-slate-200">07.00 – 11.30 WIB</span></li>
+              <li className="flex justify-between"><span>Jumat</span><span className="text-slate-200">07.00 – 14.00 WIB</span></li>
               <li className="flex justify-between"><span>Sabtu – Minggu</span><span className="text-rose-400">Tutup</span></li>
             </ul>
           </div>
@@ -2064,13 +2064,13 @@ function AdminDashboard() {
 
   const unreadNotifs = db.notifications.filter(n => n.unread).length;
 
-  // Both Kepala Sekolah & Guru have access to Buku Tamu & Aspirasi as requested
+  // Aspirasi and follow-up modules are reserved for Kepala Sekolah.
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard Utama', icon: LayoutDashboard, roles: ['kepala_sekolah', 'guru'] },
     { id: 'kalender', label: 'Kalender Akademik & Agenda', icon: CalendarIcon, roles: ['kepala_sekolah', 'guru'] },
-    { id: 'aspirasi', label: 'Manajemen Aspirasi', icon: MessageSquare, roles: ['kepala_sekolah', 'guru'] },
+    { id: 'aspirasi', label: 'Manajemen Aspirasi', icon: MessageSquare, roles: ['kepala_sekolah'] },
     { id: 'bukutamu', label: 'Buku Tamu Digital', icon: Users, roles: ['kepala_sekolah', 'guru'] },
-    { id: 'tindaklanjut', label: 'Manajemen Tindak Lanjut', icon: ClipboardList, roles: ['kepala_sekolah', 'guru'] },
+    { id: 'tindaklanjut', label: 'Manajemen Tindak Lanjut', icon: ClipboardList, roles: ['kepala_sekolah'] },
     { id: 'dokumentasi', label: 'Dokumentasi Kegiatan', icon: ImageIcon, roles: ['kepala_sekolah', 'guru'] },
     { id: 'pengumuman', label: 'Pengumuman & Berita', icon: Newspaper, roles: ['kepala_sekolah', 'guru'] },
     { id: 'profil', label: 'Profil & Foto Akun', icon: User, roles: ['kepala_sekolah', 'guru'] }
