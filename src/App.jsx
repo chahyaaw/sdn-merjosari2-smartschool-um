@@ -1084,7 +1084,7 @@ function PublicSchoolProfile() {
               <History className="w-5 h-5 text-emerald-600" /> Sejarah Singkat
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {profileInfo.name} berdiri sebagai wujud komitmen pelayanan pendidikan dasar negeri bagi masyarakat di wilayah Kelurahan Merjosari, Kecamatan Lowokwaru, Kota Malang, Provinsi Jawa Timur.
+              {profileInfo.history1 || 'SDN Merjosari 2 berdiri sebagai wujud komitmen pelayanan pendidikan dasar negeri bagi masyarakat di wilayah Kelurahan Merjosari, Kecamatan Lowokwaru, Kota Malang, Provinsi Jawa Timur.'}
             </p>
             <p className="text-sm text-slate-600 leading-relaxed">
               {profileInfo.history2 || `Berlokasi strategis di ${profileInfo.address}, sekolah ini terus berkembang dalam menyelenggarakan pembelajaran yang efektif, berkarakter IMTAQ, dan adaptif terhadap pemanfaatan teknologi informasi bagi siswa maupun pelayanan publik.`}
@@ -1861,8 +1861,10 @@ function PublicPengumuman() {
         {filtered.map(item => (
           <div key={item.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between">
             <div>
-              {item.photoUrl ? (
-                <img src={item.photoUrl} alt={item.title} className="w-full h-44 object-cover" />
+              {(item.mediaFiles?.length ? item.mediaFiles : item.photoUrl ? [{ url: item.photoUrl, name: item.photoName, type: 'image' }] : []).filter(media => media.type?.startsWith('image/') || media.type === 'image').length ? (
+                <div className="grid grid-cols-2 gap-1 bg-slate-100">
+                  {(item.mediaFiles?.length ? item.mediaFiles : [{ url: item.photoUrl, name: item.photoName, type: 'image' }]).filter(media => media.type?.startsWith('image/') || media.type === 'image').slice(0, 4).map((media, idx) => <img key={media.path || media.url || idx} src={media.url} alt={media.name || item.title} className="w-full h-36 object-cover" />)}
+                </div>
               ) : (
                 <div className="h-40 bg-gradient-to-br from-blue-700 to-sky-500 p-5 flex flex-col justify-between text-white">
                   <span className="px-2.5 py-1 rounded-lg bg-black/25 text-xs font-semibold self-start">{item.category}</span>
@@ -1897,8 +1899,10 @@ function PublicPengumuman() {
       <Modal open={!!selectedNews} onClose={() => setSelectedNews(null)} title="Detail Pengumuman & Berita Sekolah" maxWidth="max-w-2xl">
         {selectedNews && (
           <div className="space-y-4">
-            {selectedNews.photoUrl && (
-              <img src={selectedNews.photoUrl} alt={selectedNews.title} className="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />
+            {(selectedNews.mediaFiles?.length ? selectedNews.mediaFiles : selectedNews.photoUrl ? [{ url: selectedNews.photoUrl, name: selectedNews.photoName, type: 'image' }] : []).filter(media => media.type?.startsWith('image/') || media.type === 'image').length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(selectedNews.mediaFiles?.length ? selectedNews.mediaFiles : [{ url: selectedNews.photoUrl, name: selectedNews.photoName, type: 'image' }]).filter(media => media.type?.startsWith('image/') || media.type === 'image').map((media, idx) => <img key={media.path || media.url || idx} src={media.url} alt={media.name || selectedNews.title} className="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />)}
+              </div>
             )}
             <div className="flex items-center gap-2 text-xs">
               <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold">{selectedNews.category}</span>
@@ -2245,7 +2249,7 @@ function AdminSchoolContentModule() {
   const [form, setForm] = useState({ name:SCHOOL_INFO.name,npsn:SCHOOL_INFO.npsn,address:SCHOOL_INFO.address,phone:SCHOOL_INFO.phone,email:SCHOOL_INFO.email,history1:'SDN Merjosari 2 berdiri sebagai wujud komitmen pelayanan pendidikan dasar negeri bagi masyarakat di wilayah Kelurahan Merjosari, Kecamatan Lowokwaru, Kota Malang, Provinsi Jawa Timur.',history2:'Berlokasi strategis di Jl. Joyo Utomo I, sekolah ini terus berkembang dalam menyelenggarakan pembelajaran yang efektif, berkarakter IMTAQ, dan adaptif terhadap pemanfaatan teknologi informasi bagi siswa maupun pelayanan publik.',visi:SCHOOL_INFO.visi,misi:SCHOOL_INFO.misi,mapsEmbedUrl:SCHOOL_INFO.mapsEmbedUrl,mapsExternalUrl:SCHOOL_INFO.mapsExternalUrl});
   const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false);
   useEffect(()=>{let active=true; (async()=>{if(!supabase){setLoading(false);return;} const {data,error}=await supabase.from('school_profile_content').select('content').eq('id','main').maybeSingle(); if(error){console.warn(error);showToast('Data profil belum dapat dimuat: '+error.message,'error');} else if(active&&data?.content) setForm(prev=>({...prev,...data.content})); if(active)setLoading(false);})();return()=>{active=false};},[]);
-  const save=async(e)=>{e.preventDefault();if(!supabase)return;setSaving(true);try{const content={...form,misi:form.misi.split('\\n').map(x=>x.trim()).filter(Boolean).join('\\n')};const {error}=await supabase.from('school_profile_content').upsert({id:'main',content,updated_at:new Date().toISOString(),updated_by:(await supabase.auth.getUser()).data.user?.id},{onConflict:'id'});if(error)throw error;setForm(content);showToast('Profil sekolah berhasil disimpan dan diperbarui di publik.');}catch(err){showToast('Gagal menyimpan profil: '+err.message,'error');}finally{setSaving(false);}};
+  const save=async(e)=>{e.preventDefault();if(!supabase)return;setSaving(true);try{const content={...form,misi:form.misi.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')};const {error}=await supabase.from('school_profile_content').upsert({id:'main',content,updated_at:new Date().toISOString(),updated_by:(await supabase.auth.getUser()).data.user?.id},{onConflict:'id'});if(error)throw error;setForm(content);showToast('Profil sekolah berhasil disimpan dan diperbarui di publik.');}catch(err){showToast('Gagal menyimpan profil: '+err.message,'error');}finally{setSaving(false);}};
   const field=(key,label)=> <div><label className="block text-sm font-semibold text-slate-700 mb-1">{label}</label><input value={form[key]||''} onChange={e=>setForm({...form,[key]:e.target.value})} className="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>;
   return <div className="max-w-4xl mx-auto space-y-5"><div className="rounded-2xl bg-blue-50 border border-blue-100 p-4 text-sm text-blue-900">Kelola isi halaman Profil Sekolah yang ditampilkan pada portal publik. Perubahan tampil setelah disimpan.</div>{loading?<div className="p-8 text-center">Memuat data profil…</div>:<form onSubmit={save} className="bg-white border rounded-2xl p-5 sm:p-7 space-y-6">
   <section className="space-y-4"><h3 className="font-bold text-lg">Identitas Sekolah</h3>{field('name','Nama Sekolah')}{field('npsn','NPSN')}{field('address','Alamat')}{field('phone','Nomor Telepon')}{field('email','Email Resmi')}</section>
