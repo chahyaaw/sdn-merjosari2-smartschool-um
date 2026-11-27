@@ -1458,7 +1458,7 @@ function PublicDocumentation() {
                 <div />
               </div>
             )}
-            <h3 className="font-['Poppins'] text-xl font-bold text-slate-900">{selectedDoc.title}</h3>
+            {(selectedDoc.mediaFiles?.length ? selectedDoc.mediaFiles : (selectedDoc.fileUrl ? [{url:selectedDoc.fileUrl,name:selectedDoc.fileName,type:selectedDoc.mediaType==='Video'?'video/mp4':'image'}] : [])).map((m,idx)=><div key={idx} className="space-y-2">{m.type?.startsWith('video/') ? <video src={m.url} controls className="w-full max-h-80 rounded-xl"/> : m.type==='application/pdf' ? <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">Buka dokumen {m.name||''}</a> : <img src={m.url} alt={m.name||selectedDoc.title} className="w-full max-h-80 object-contain rounded-xl border"/>}</div>)}\n            <h3 className="font-['Poppins'] text-xl font-bold text-slate-900">{selectedDoc.title}</h3>
             <p className="text-sm text-slate-600 leading-relaxed">{selectedDoc.description}</p>
           </div>
         )}
