@@ -1102,7 +1102,7 @@ function PublicSchoolProfile() {
           <div className="bg-white rounded-2xl p-7 border border-slate-200 space-y-4">
             <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">MISI SEKOLAH</span>
             <p className="text-base font-medium text-slate-800 leading-relaxed">
-              {SCHOOL_INFO.misi}
+              <ol className="list-decimal pl-5 space-y-3 text-base text-slate-800 leading-relaxed">{SCHOOL_INFO.misi.split('\n').filter(Boolean).map((mission, idx) => <li key={idx}>{mission}</li>)}</ol>
             </p>
           </div>
         </div>
@@ -1655,6 +1655,7 @@ function PublicAspirasi() {
               <option>Akademik & Pembelajaran</option>
               <option>Pelayanan Administrasi</option>
               <option>Kesiswaan & Ekstrakurikuler</option>
+              <option>Kekerasan / Bullying</option>
               <option>Lainnya</option>
             </select>
           </div>
