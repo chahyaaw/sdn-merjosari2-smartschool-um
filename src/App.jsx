@@ -2086,7 +2086,8 @@ function AdminDashboard() {
     { id: 'tindaklanjut', label: 'Manajemen Tindak Lanjut', icon: ClipboardList, roles: ['kepala_sekolah'] },
     { id: 'dokumentasi', label: 'Dokumentasi Kegiatan', icon: ImageIcon, roles: ['kepala_sekolah', 'guru'] },
     { id: 'pengumuman', label: 'Pengumuman & Berita', icon: Newspaper, roles: ['kepala_sekolah', 'guru'] },
-    { id: 'editprofilsekolah', label: 'Edit Profil Sekolah', icon: Building, roles: ['kepala_sekolah', 'guru'] },\n    { id: 'profil', label: 'Profil & Foto Akun', icon: User, roles: ['kepala_sekolah', 'guru'] }
+    { id: 'editprofilsekolah', label: 'Edit Profil Sekolah', icon: Building, roles: ['kepala_sekolah', 'guru'] },\n    
+    { id: 'profil', label: 'Profil & Foto Akun', icon: User, roles: ['kepala_sekolah', 'guru'] }
   ];
 
   const allowedMenu = menuItems.filter(m => m.roles.includes(currentUser.role));
