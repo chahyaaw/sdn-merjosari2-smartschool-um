@@ -1434,21 +1434,14 @@ function PublicDocumentation() {
       <Modal open={!!selectedDoc} onClose={() => setSelectedDoc(null)} title="Detail Dokumentasi Kegiatan" maxWidth="max-w-2xl">
         {selectedDoc && (
           <div className="space-y-4">
-            {selectedDoc.fileUrl && selectedDoc.mediaType === 'Foto' ? (
-              <img src={selectedDoc.fileUrl} alt={selectedDoc.title} className="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />
-            ) : (
-              <div className="h-52 rounded-2xl bg-gradient-to-br from-blue-700 to-sky-500 p-6 flex flex-col justify-between text-white">
-                <div className="flex justify-between">
-                  <span className="px-3 py-1 rounded-full bg-black/30 text-xs font-semibold">{selectedDoc.category}</span>
-                  <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">{selectedDoc.mediaType} • {selectedDoc.date}</span>
-                </div>
-                <div className="text-center">
-                  <ImageIcon className="w-12 h-12 mx-auto opacity-80 mb-2" />
-                  <p className="text-xs text-white/90">{selectedDoc.fileName || 'Dokumentasi Resmi Sekolah'}</p>
-                </div>
-                <div />
+            {(selectedDoc.mediaFiles?.length ? selectedDoc.mediaFiles : selectedDoc.fileUrl ? [{url:selectedDoc.fileUrl,name:selectedDoc.fileName,type:selectedDoc.mediaType==='Video'?'video/mp4':selectedDoc.mediaType==='Dokumen PDF'?'application/pdf':'image'}] : []).map((media,idx) => (
+              <div key={media.path || media.url || idx} className="space-y-2">
+                {media.type?.startsWith('video/') ? <video controls playsInline className="w-full max-h-96 rounded-2xl border border-slate-200" src={media.url}>Browser tidak mendukung video.</video>
+                : media.type?.startsWith('image/') || media.type==='image' || media.type==='Foto' ? <img src={media.url} alt={media.name || selectedDoc.title} className="w-full max-h-96 object-contain rounded-2xl border border-slate-200" />
+                : <a href={media.url} target="_blank" rel="noreferrer" className="block rounded-xl border p-4 text-blue-700 underline">{media.name || 'Buka dokumen'}</a>}
+                {media.name && <p className="text-xs text-slate-500">{media.name}</p>}
               </div>
-            )}
+            ))}
             <h3 className="font-['Poppins'] text-xl font-bold text-slate-900">{selectedDoc.title}</h3>
             <p className="text-sm text-slate-600 leading-relaxed">{selectedDoc.description}</p>
           </div>
