@@ -1861,9 +1861,9 @@ function PublicPengumuman() {
         {filtered.map(item => (
           <div key={item.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between">
             <div>
-              {(item.mediaFiles?.length ? item.mediaFiles : item.photoUrl ? [{ url: item.photoUrl, name: item.photoName, type: 'image' }] : []).filter(media => media.type?.startsWith('image/') || media.type === 'image').length ? (
-                <div className="grid grid-cols-2 gap-1 bg-slate-100">
-                  {(item.mediaFiles?.length ? item.mediaFiles : [{ url: item.photoUrl, name: item.photoName, type: 'image' }]).filter(media => media.type?.startsWith('image/') || media.type === 'image').slice(0, 4).map((media, idx) => <img key={media.path || media.url || idx} src={media.url} alt={media.name || item.title} className="w-full h-36 object-cover" />)}
+              {((item.mediaFiles?.length ? item.mediaFiles : item.photoUrl ? [{ url: item.photoUrl, name: item.photoName, type: 'image' }] : []).filter(media => media.type?.startsWith('image/') || media.type === 'image' || media.type?.startsWith('video/'))).length ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 bg-slate-100">
+                  {(item.mediaFiles?.length ? item.mediaFiles : [{ url: item.photoUrl, name: item.photoName, type: 'image' }]).filter(media => media.type?.startsWith('image/') || media.type === 'image' || media.type?.startsWith('video/')).slice(0, 4).map((media, idx) => media.type?.startsWith('video/') ? <video key={media.path || media.url || idx} src={media.url} controls preload="metadata" playsInline className="w-full h-36 bg-black object-contain" aria-label={media.name || item.title} /> : <img key={media.path || media.url || idx} src={media.url} alt={media.name || item.title} className="w-full h-36 object-cover" />)}
                 </div>
               ) : (
                 <div className="h-40 bg-gradient-to-br from-blue-700 to-sky-500 p-5 flex flex-col justify-between text-white">
@@ -1899,9 +1899,9 @@ function PublicPengumuman() {
       <Modal open={!!selectedNews} onClose={() => setSelectedNews(null)} title="Detail Pengumuman & Berita Sekolah" maxWidth="max-w-2xl">
         {selectedNews && (
           <div className="space-y-4">
-            {(selectedNews.mediaFiles?.length ? selectedNews.mediaFiles : selectedNews.photoUrl ? [{ url: selectedNews.photoUrl, name: selectedNews.photoName, type: 'image' }] : []).filter(media => media.type?.startsWith('image/') || media.type === 'image').length > 0 && (
+            {(selectedNews.mediaFiles?.length ? selectedNews.mediaFiles : selectedNews.photoUrl ? [{ url: selectedNews.photoUrl, name: selectedNews.photoName, type: 'image' }] : []).filter(media => media.type?.startsWith('image/') || media.type === 'image' || media.type?.startsWith('video/')).length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {(selectedNews.mediaFiles?.length ? selectedNews.mediaFiles : [{ url: selectedNews.photoUrl, name: selectedNews.photoName, type: 'image' }]).filter(media => media.type?.startsWith('image/') || media.type === 'image').map((media, idx) => <img key={media.path || media.url || idx} src={media.url} alt={media.name || selectedNews.title} className="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />)}
+                {(selectedNews.mediaFiles?.length ? selectedNews.mediaFiles : [{ url: selectedNews.photoUrl, name: selectedNews.photoName, type: 'image' }]).filter(media => media.type?.startsWith('image/') || media.type === 'image' || media.type?.startsWith('video/')).map((media, idx) => media.type?.startsWith('video/') ? <video key={media.path || media.url || idx} src={media.url} controls preload="metadata" playsInline className="w-full max-h-80 bg-black rounded-2xl border border-slate-200" aria-label={media.name || selectedNews.title} /> : <img key={media.path || media.url || idx} src={media.url} alt={media.name || selectedNews.title} className="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />)}
               </div>
             )}
             <div className="flex items-center gap-2 text-xs">
