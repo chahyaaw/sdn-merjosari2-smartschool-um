@@ -212,7 +212,7 @@ function SchoolProvider({ children }) {
   // Supabase is the single source of truth; never cache private school records in the browser.
   const [db, setDb] = useState({
     users: [], guestbook: [], aspirasi: [], dokumentasi: [],
-    pengumuman: [], agendas: [], followUps: [], notifications: [], schoolProfile: null
+    pengumuman: [], agendas: [], followUps: [], notifications: []
   });
   const [currentUser, setCurrentUser] = useState(null);
   const [viewMode, setViewMode] = useState('public'); // 'public' | 'admin'
@@ -304,7 +304,6 @@ function SchoolProvider({ children }) {
     let active = true;
 
     const loadSchoolData = async () => {
-      const profileContentResult = await supabase.from('school_profile_content').select('content').eq('id','main').maybeSingle();
       const publicQueries = await Promise.all([
         supabase.from('agendas').select('*').eq('status', 'Disetujui').order('event_date', { ascending: true }),
         supabase.from('documentation').select('*').eq('status', 'Terbit').order('event_date', { ascending: false }),
@@ -314,7 +313,6 @@ function SchoolProvider({ children }) {
 
       const [agendaResult, documentationResult, announcementResult] = publicQueries;
       const updates = {};
-      if (!profileContentResult.error && profileContentResult.data?.content) updates.schoolProfile = profileContentResult.data.content;
 
       if (!agendaResult.error) {
         updates.agendas = (agendaResult.data || []).map(row => ({
@@ -1023,23 +1021,14 @@ function PublicHome({ onNavigate }) {
 }
 
 // --- 7B. PUBLIC SCHOOL PROFILE (TANPA FASILITAS & TENDIK, DENGAN MAPS & DATA BARU) ---
-function AdminSchoolContentModule(){
- const {db,setDb,showToast}=useSchool();const [saving,setSaving]=useState(false);const current=db.schoolProfile||SCHOOL_INFO;
- const [form,setForm]=useState({name:current.name||SCHOOL_INFO.name,address:current.address||SCHOOL_INFO.address,phone:current.phone||SCHOOL_INFO.phone,email:current.email||SCHOOL_INFO.email,visi:current.visi||SCHOOL_INFO.visi,misi:current.misi||SCHOOL_INFO.misi});
- useEffect(()=>{setForm({name:current.name||SCHOOL_INFO.name,address:current.address||SCHOOL_INFO.address,phone:current.phone||SCHOOL_INFO.phone,email:current.email||SCHOOL_INFO.email,visi:current.visi||SCHOOL_INFO.visi,misi:current.misi||SCHOOL_INFO.misi})},[db.schoolProfile]);
- const save=async e=>{e.preventDefault();setSaving(true);try{const {error}=await supabase.from('school_profile_content').upsert({id:'main',content:form,updated_at:new Date().toISOString(),updated_by:(await supabase.auth.getUser()).data.user?.id},{onConflict:'id'});if(error)throw error;setDb(prev=>({...prev,schoolProfile:form}));showToast('Profil sekolah berhasil disimpan.');}catch(err){showToast('Gagal menyimpan profil: '+err.message,'error')}finally{setSaving(false)}};
- return <div className="max-w-3xl bg-white border rounded-2xl p-5 space-y-4"><h3 className="font-bold text-lg">Edit Profil Sekolah</h3><p className="text-xs text-slate-500">Perubahan tersimpan ke database dan ditampilkan pada bagian profil publik yang memakai data profil dinamis.</p><form onSubmit={save} className="space-y-3">{[['name','Nama Sekolah'],['address','Alamat'],['phone','Nomor Telepon'],['email','Email']].map(([k,l])=><label key={k} className="block text-sm font-medium">{l}<input className="w-full border rounded-xl p-2 mt-1" value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})}/></label>)}<label className="block text-sm font-medium">Visi<textarea rows={3} className="w-full border rounded-xl p-2 mt-1" value={form.visi} onChange={e=>setForm({...form,visi:e.target.value})}/></label><label className="block text-sm font-medium">Misi (satu misi per baris)<textarea rows={7} className="w-full border rounded-xl p-2 mt-1" value={form.misi} onChange={e=>setForm({...form,misi:e.target.value})}/></label><button disabled={saving} className="bg-blue-700 text-white rounded-xl px-4 py-2">{saving?'Menyimpan...':'Simpan Profil Sekolah'}</button></form></div>;
-}
-
 function PublicSchoolProfile() {
-  const { db } = useSchool(); const profile = { ...SCHOOL_INFO, ...(db.schoolProfile || {}) };
   const [subTab, setSubTab] = useState('identitas');
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="bg-gradient-to-r from-blue-800 to-sky-600 rounded-3xl p-8 text-white">
         <span className="text-xs uppercase tracking-wider text-sky-200 font-semibold">Profil Satuan Pendidikan</span>
-        <h1 className="font-['Poppins'] text-2xl sm:text-3xl font-bold mt-1">Profil {profile.name}</h1>
+        <h1 className="font-['Poppins'] text-2xl sm:text-3xl font-bold mt-1">Profil {SCHOOL_INFO.name}</h1>
         <p className="text-sm text-sky-100 mt-2 max-w-2xl">
           Identitas resmi sekolah, sejarah singkat, visi dan misi pendidikan, serta lokasi peta digital sekolah.
         </p>
@@ -1072,13 +1061,13 @@ function PublicSchoolProfile() {
             </h3>
             <dl className="divide-y divide-slate-100 text-sm">
               {[
-                ['Nama Sekolah', profile.name],
+                ['Nama Sekolah', SCHOOL_INFO.name],
                 ['NPSN', SCHOOL_INFO.npsn],
                 ['Jenjang / Status', 'Sekolah Dasar (SD) / Negeri'],
                 ['Kurikulum', 'Kurikulum Merdeka'],
-                ['Alamat', profile.address],
-                ['Nomor Telepon', profile.phone],
-                ['Email Resmi', profile.email]
+                ['Alamat', SCHOOL_INFO.address],
+                ['Nomor Telepon', SCHOOL_INFO.phone],
+                ['Email Resmi', SCHOOL_INFO.email]
               ].map(([k, v], idx) => (
                 <div key={idx} className="py-2.5 flex justify-between gap-4">
                   <dt className="text-slate-500 shrink-0">{k}</dt>
@@ -1093,10 +1082,10 @@ function PublicSchoolProfile() {
               <History className="w-5 h-5 text-emerald-600" /> Sejarah Singkat
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              {profile.name} berdiri sebagai wujud komitmen pelayanan pendidikan dasar negeri bagi masyarakat di wilayah Kelurahan Merjosari, Kecamatan Lowokwaru, Kota Malang, Provinsi Jawa Timur.
+              {SCHOOL_INFO.name} berdiri sebagai wujud komitmen pelayanan pendidikan dasar negeri bagi masyarakat di wilayah Kelurahan Merjosari, Kecamatan Lowokwaru, Kota Malang, Provinsi Jawa Timur.
             </p>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Berlokasi strategis di {profile.address}, sekolah ini terus berkembang dalam menyelenggarakan pembelajaran yang efektif, berkarakter IMTAQ, dan adaptif terhadap pemanfaatan teknologi informasi bagi siswa maupun pelayanan publik.
+              Berlokasi strategis di {SCHOOL_INFO.address}, sekolah ini terus berkembang dalam menyelenggarakan pembelajaran yang efektif, berkarakter IMTAQ, dan adaptif terhadap pemanfaatan teknologi informasi bagi siswa maupun pelayanan publik.
             </p>
           </div>
         </div>
@@ -1107,13 +1096,13 @@ function PublicSchoolProfile() {
           <div className="bg-gradient-to-br from-blue-700 to-blue-900 text-white rounded-2xl p-7 space-y-4">
             <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold">VISI SEKOLAH</span>
             <h3 className="font-['Poppins'] text-xl font-bold leading-snug">
-              "{profile.visi}"
+              "{SCHOOL_INFO.visi}"
             </h3>
           </div>
           <div className="bg-white rounded-2xl p-7 border border-slate-200 space-y-4">
             <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">MISI SEKOLAH</span>
             <p className="text-base font-medium text-slate-800 leading-relaxed">
-              <ol className="list-decimal pl-5 space-y-3 text-base text-slate-800 leading-relaxed">{profile.misi.split('\n').filter(Boolean).map((mission, idx) => <li key={idx}>{mission}</li>)}</ol>
+              <ol className="list-decimal pl-5 space-y-3 text-base text-slate-800 leading-relaxed">{SCHOOL_INFO.misi.split('\n').filter(Boolean).map((mission, idx) => <li key={idx}>{mission}</li>)}</ol>
             </p>
           </div>
         </div>
@@ -1124,9 +1113,9 @@ function PublicSchoolProfile() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="font-['Poppins'] font-bold text-lg text-slate-900 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-rose-600" /> Peta Lokasi {profile.name}
+              <MapPin className="w-5 h-5 text-rose-600" /> Peta Lokasi {SCHOOL_INFO.name}
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">{profile.address}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{SCHOOL_INFO.address}</p>
           </div>
           <a
             href={SCHOOL_INFO.mapsExternalUrl}
@@ -1460,7 +1449,7 @@ function PublicDocumentation() {
                 <div />
               </div>
             )}
-            {(selectedDoc.mediaFiles?.length ? selectedDoc.mediaFiles : (selectedDoc.fileUrl ? [{url:selectedDoc.fileUrl,name:selectedDoc.fileName,type:selectedDoc.mediaType==='Video'?'video/mp4':'image'}] : [])).map((m,idx)=><div key={idx} className="space-y-2">{m.type?.startsWith('video/') ? <video src={m.url} controls className="w-full max-h-80 rounded-xl"/> : m.type==='application/pdf' ? <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">Buka dokumen {m.name||''}</a> : <img src={m.url} alt={m.name||selectedDoc.title} className="w-full max-h-80 object-contain rounded-xl border"/>}</div>)}\n            <h3 className="font-['Poppins'] text-xl font-bold text-slate-900">{selectedDoc.title}</h3>
+            <h3 className="font-['Poppins'] text-xl font-bold text-slate-900">{selectedDoc.title}</h3>
             <p className="text-sm text-slate-600 leading-relaxed">{selectedDoc.description}</p>
           </div>
         )}
@@ -2086,7 +2075,6 @@ function AdminDashboard() {
     { id: 'tindaklanjut', label: 'Manajemen Tindak Lanjut', icon: ClipboardList, roles: ['kepala_sekolah'] },
     { id: 'dokumentasi', label: 'Dokumentasi Kegiatan', icon: ImageIcon, roles: ['kepala_sekolah', 'guru'] },
     { id: 'pengumuman', label: 'Pengumuman & Berita', icon: Newspaper, roles: ['kepala_sekolah', 'guru'] },
-    { id: 'editprofilsekolah', label: 'Edit Profil Sekolah', icon: Building, roles: ['kepala_sekolah', 'guru'] },\n    
     { id: 'profil', label: 'Profil & Foto Akun', icon: User, roles: ['kepala_sekolah', 'guru'] }
   ];
 
@@ -2248,7 +2236,7 @@ function AdminDashboard() {
           {activeModule === 'tindaklanjut' && <AdminFollowUpModule />}
           {activeModule === 'dokumentasi' && <AdminDocumentationModule />}
           {activeModule === 'pengumuman' && <AdminPengumumanModule />}
-          {activeModule === 'editprofilsekolah' && <AdminSchoolContentModule />}\n          {activeModule === 'profil' && <AdminProfileModule />}
+          {activeModule === 'profil' && <AdminProfileModule />}
         </main>
       </div>
     </div>
