@@ -335,7 +335,7 @@ function SchoolProvider({ children }) {
           id: row.id, title: row.title, category: row.category || 'Akademik',
           date: row.event_date || '', year: (row.event_date || '').slice(0, 4),
           status: row.status || 'Terbit', mediaType: row.media_type || 'Foto',
-          fileName: row.file_name || '', fileUrl: row.file_url || '',
+          fileName: row.file_name || '', fileUrl: row.file_url || '', mediaFiles: row.media_files || [],
           description: row.description || ''
         }));
       } else {
@@ -347,7 +347,7 @@ function SchoolProvider({ children }) {
           id: row.id, title: row.title, date: row.announcement_date || '',
           category: row.category || 'Pengumuman Sekolah',
           visibility: row.visibility || 'Publik',
-          photoUrl: row.photo_url || '', photoName: row.photo_name || '',
+          photoUrl: row.photo_url || '', photoName: row.photo_name || '', mediaFiles: row.media_files || [],
           content: row.content || ''
         }));
       } else {
@@ -422,12 +422,12 @@ function SchoolProvider({ children }) {
           id: row.id, title: row.title, category: row.category || 'Akademik',
           date: row.event_date || '', year: (row.event_date || '').slice(0, 4),
           status: row.status || 'Draft', mediaType: row.media_type || 'Foto',
-          fileName: row.file_name || '', fileUrl: row.file_url || '', description: row.description || ''
+          fileName: row.file_name || '', fileUrl: row.file_url || '', mediaFiles: row.media_files || [], description: row.description || ''
         }));
         if (!allAnnouncementResult.error) updates.pengumuman = (allAnnouncementResult.data || []).map(row => ({
           id: row.id, title: row.title, date: row.announcement_date || '',
           category: row.category || 'Pengumuman Sekolah', visibility: row.visibility || 'Publik',
-          photoUrl: row.photo_url || '', photoName: row.photo_name || '', content: row.content || ''
+          photoUrl: row.photo_url || '', photoName: row.photo_name || '', mediaFiles: row.media_files || [], content: row.content || ''
         }));
       }
 
