@@ -313,7 +313,8 @@ function SchoolProvider({ children }) {
       if (!active) return;
 
       const [agendaResult, documentationResult, announcementResult] = publicQueries;
-      const updates = {};\n      if (!profileContentResult.error && profileContentResult.data?.content) updates.schoolProfile = profileContentResult.data.content;
+      const updates = {};
+      if (!profileContentResult.error && profileContentResult.data?.content) updates.schoolProfile = profileContentResult.data.content;
 
       if (!agendaResult.error) {
         updates.agendas = (agendaResult.data || []).map(row => ({
