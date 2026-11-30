@@ -1279,7 +1279,6 @@ function PublicGuestbook() {
                 <option>Wali Murid</option>
                 <option>Penelitian/Magang</option>
                 <option>Kerjasama / Mitra</option>
-                <option>Kekerasan / Bullying</option>
                 <option>Lainnya</option>
               </select>
             </div>
