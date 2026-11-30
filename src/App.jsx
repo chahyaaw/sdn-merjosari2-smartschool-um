@@ -2241,7 +2241,7 @@ function AdminDashboard() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          {safeActiveModule === 'dashboard' && <AdminOverview onNavigate={setActiveModule} />}
+          {safeActiveModule === 'dashboard' && <AdminOverview onNavigate={setActiveModule} role={currentUser.role} />}
           {safeActiveModule === 'kalender' && <AdminCalendarModule />}
           {safeActiveModule === 'aspirasi' && <AdminAspirasiModule onNavigate={setActiveModule} />}
           {safeActiveModule === 'bukutamu' && <AdminGuestbookModule />}
@@ -2273,7 +2273,8 @@ function AdminSchoolContentModule() {
 }
 
 // --- 8A. ADMIN OVERVIEW & ANALYTICS (TANPA LOG AKTIVITAS SISTEM) ---
-function AdminOverview({ onNavigate }) {
+function AdminOverview({ onNavigate, role = 'kepala_sekolah' }) {
+  const isGuruDashboard = role === 'guru';
   const { db } = useSchool();
 
   const pendingAspirasi = db.aspirasi.filter(a => a.status === 'Baru Masuk' || a.status === 'Diverifikasi').length;
@@ -2322,7 +2323,7 @@ function AdminOverview({ onNavigate }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div onClick={() => onNavigate('aspirasi')} className="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-300 shadow-xs transition">
+        {!isGuruDashboard && <div onClick={() => onNavigate('aspirasi')} className="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-300 shadow-xs transition">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Total Aspirasi Masuk</span>
             <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
@@ -2331,7 +2332,7 @@ function AdminOverview({ onNavigate }) {
           </div>
           <div className="font-['Poppins'] text-2xl font-bold text-slate-900 mt-2">{db.aspirasi.length}</div>
           <div className="text-xs text-amber-600 font-medium mt-1">{pendingAspirasi} menunggu tindak lanjut</div>
-        </div>
+        </div>}
 
         <div onClick={() => onNavigate('bukutamu')} className="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-300 shadow-xs transition">
           <div className="flex items-center justify-between">
@@ -2355,7 +2356,7 @@ function AdminOverview({ onNavigate }) {
           <div className="text-xs text-amber-600 font-medium mt-1">{pendingAgendas} menunggu persetujuan</div>
         </div>
 
-        <div onClick={() => onNavigate('tindaklanjut')} className="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-purple-300 shadow-xs transition">
+        {!isGuruDashboard && <div onClick={() => onNavigate('tindaklanjut')} className="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-purple-300 shadow-xs transition">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Tindak Lanjut Aktif</span>
             <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
@@ -2364,14 +2365,14 @@ function AdminOverview({ onNavigate }) {
           </div>
           <div className="font-['Poppins'] text-2xl font-bold text-slate-900 mt-2">{activeFollowUps}</div>
           <div className="text-xs text-emerald-700 font-medium mt-1">{db.followUps.length} total program</div>
-        </div>
+        </div>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div className={`${isGuruDashboard ? 'lg:col-span-12' : 'lg:col-span-7'} bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <div>
-            <h3 className="font-['Poppins'] font-bold text-slate-900 text-base">Grafik Kunjungan & Aspirasi Bulanan</h3>
-            <p className="text-xs text-slate-500">Pemantauan partisipasi masyarakat & tamu sekolah</p>
+            <h3 className="font-['Poppins'] font-bold text-slate-900 text-base">{isGuruDashboard ? 'Grafik Kunjungan Bulanan' : 'Grafik Kunjungan & Aspirasi Bulanan'}</h3>
+            <p className="text-xs text-slate-500">{isGuruDashboard ? 'Pemantauan jumlah tamu sekolah' : 'Pemantauan partisipasi masyarakat & tamu sekolah'}</p>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -2382,13 +2383,13 @@ function AdminOverview({ onNavigate }) {
                 <Tooltip />
                 <Legend />
                 <Area type="monotone" dataKey="pengunjung" name="Pengunjung Tamu" stroke="#1d4ed8" fill="#93c5fd" fillOpacity={0.45} />
-                <Area type="monotone" dataKey="aspirasi" name="Aspirasi Masuk" stroke="#10b981" fill="#6ee7b7" fillOpacity={0.45} />
+                {!isGuruDashboard && <Area type="monotone" dataKey="aspirasi" name="Aspirasi Masuk" stroke="#10b981" fill="#6ee7b7" fillOpacity={0.45} />}
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        {!isGuruDashboard && <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <div>
             <h3 className="font-['Poppins'] font-bold text-slate-900 text-base">Sebaran Kategori Aspirasi</h3>
             <p className="text-xs text-slate-500">Klasifikasi laporan & saran masyarakat</p>
@@ -2406,7 +2407,7 @@ function AdminOverview({ onNavigate }) {
               </PieChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );
