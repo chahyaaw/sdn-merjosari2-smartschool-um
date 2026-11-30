@@ -2369,7 +2369,7 @@ function AdminOverview({ onNavigate, role = 'kepala_sekolah' }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className={`${isGuruDashboard ? 'lg:col-span-12' : 'lg:col-span-7'} bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div className={`${isGuruDashboard ? 'lg:col-span-12' : 'lg:col-span-7'} bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4`}>
           <div>
             <h3 className="font-['Poppins'] font-bold text-slate-900 text-base">{isGuruDashboard ? 'Grafik Kunjungan Bulanan' : 'Grafik Kunjungan & Aspirasi Bulanan'}</h3>
             <p className="text-xs text-slate-500">{isGuruDashboard ? 'Pemantauan jumlah tamu sekolah' : 'Pemantauan partisipasi masyarakat & tamu sekolah'}</p>
