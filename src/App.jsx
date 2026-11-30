@@ -2086,6 +2086,11 @@ function AdminDashboard() {
   ];
 
   const allowedMenu = menuItems.filter(m => m.roles.includes(currentUser.role));
+  // Enforce role access even when a notification, stale state, or direct navigation sets a restricted module.
+  useEffect(() => {
+    if (!allowedMenu.some(item => item.id === activeModule)) setActiveModule('dashboard');
+  }, [activeModule, currentUser.role]);
+  const safeActiveModule = allowedMenu.some(item => item.id === activeModule) ? activeModule : 'dashboard';
 
   const markAllRead = () => {
     setDb(prev => ({
@@ -2175,7 +2180,7 @@ function AdminDashboard() {
             </button>
             <div>
               <h2 className="font-['Poppins'] font-bold text-slate-900 text-base sm:text-lg">
-                {menuItems.find(m => m.id === activeModule)?.label}
+                {menuItems.find(m => m.id === safeActiveModule)?.label}
               </h2>
               <p className="text-xs text-slate-500 hidden sm:block">Portal {currentUser.roleLabel} • {SCHOOL_INFO.name}</p>
             </div>
@@ -2236,15 +2241,15 @@ function AdminDashboard() {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
-          {activeModule === 'dashboard' && <AdminOverview onNavigate={setActiveModule} />}
-          {activeModule === 'kalender' && <AdminCalendarModule />}
-          {activeModule === 'aspirasi' && <AdminAspirasiModule onNavigate={setActiveModule} />}
-          {activeModule === 'bukutamu' && <AdminGuestbookModule />}
-          {activeModule === 'tindaklanjut' && <AdminFollowUpModule />}
-          {activeModule === 'dokumentasi' && <AdminDocumentationModule />}
-          {activeModule === 'pengumuman' && <AdminPengumumanModule />}
-          {activeModule === 'profilsekolah' && <AdminSchoolContentModule />}
-          {activeModule === 'profil' && <AdminProfileModule />}
+          {safeActiveModule === 'dashboard' && <AdminOverview onNavigate={setActiveModule} />}
+          {safeActiveModule === 'kalender' && <AdminCalendarModule />}
+          {safeActiveModule === 'aspirasi' && <AdminAspirasiModule onNavigate={setActiveModule} />}
+          {safeActiveModule === 'bukutamu' && <AdminGuestbookModule />}
+          {safeActiveModule === 'tindaklanjut' && <AdminFollowUpModule />}
+          {safeActiveModule === 'dokumentasi' && <AdminDocumentationModule />}
+          {safeActiveModule === 'pengumuman' && <AdminPengumumanModule />}
+          {safeActiveModule === 'profilsekolah' && <AdminSchoolContentModule />}
+          {safeActiveModule === 'profil' && <AdminProfileModule />}
         </main>
       </div>
     </div>
